@@ -53,6 +53,20 @@ main{position:relative;--side:min(17vw,260px)}
 .ads div:last-child{left:calc(100% + 12px)}
 @media(min-width:1050px){main{width:min(980px,calc(100% - 2 * var(--side) - 48px))}}
 @media(max-width:1049px){.ads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;align-items:center}.ads div{display:contents}}
+#audit{min-height:100dvh;background:#000;color:white;text-align:center;padding:22px 14px;font:16px/1.4 monospace;filter:grayscale(1)}
+#audit img{position:static;width:clamp(115px,18vh,190px);height:clamp(130px,22vh,220px);object-position:50% 23%;filter:grayscale(1) contrast(1.65);mask-image:radial-gradient(ellipse closest-side,black 72%,transparent)}
+#audit h2{font:bold clamp(32px,6vw,72px)/1 monospace;letter-spacing:.06em;background:none;border:0;color:white;animation:signal .68s ease-out both}
+@keyframes signal{from{opacity:0;letter-spacing:.28em;filter:blur(12px)}to{opacity:1;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){#audit h2{animation:none}}
+#audit p,#exam{max-width:620px;margin:12px auto}
+#exam{background:none;border:none;box-shadow:none;padding:0;text-align:left}
+#exam fieldset{border:1px solid #747474;margin:12px 0;padding:10px}
+#exam legend{padding:0 6px;font-weight:bold}
+#exam label{display:inline-flex;align-items:center;gap:6px;padding:8px;cursor:pointer;width:49%}
+#exam input{flex:none;accent-color:white;box-shadow:none}
+#exam label:has(:checked){background:white;color:black}
+#exam button{width:100%;padding:12px;background:white;color:black;text-shadow:none;border:0;border-radius:0;font:bold 16px monospace}
+#exam button:hover{background:#ccc}
 </style>
 <div id="gate">
 <article><h2>Чебурнет</h2>
@@ -70,6 +84,25 @@ main{position:relative;--side:min(17vw,260px)}
 <progress id="bar" aria-label="Подключение" max="7" value="0"></progress>
 <p id="seconds"></p></div>
 <div><p id="hint"></p><small>Игровая имитация · РосТех 2025</small></div>
+</div>
+<div id="audit" hidden>
+<img src="/5723.jpg" alt="Владимир Путин">
+<h2 tabindex="-1" id="warning">Я ВСЁ ВИЖУ</h2>
+<p>Пользователь потерял доступ к православной импортозамещённой сети. Чтобы продолжить, пройдите тест.</p>
+<small>Шуточный тест · Нужно угадать хотя бы 2 ответа из 3</small>
+<form id="exam">
+<fieldset><legend>01 / Кто такой Навальный?</legend>
+<label><input type="radio" required name="a" value="0">Герой</label>
+<label><input type="radio" name="a" value="1">Богохул</label></fieldset>
+<fieldset><legend>02 / Чей Крым?</legend>
+<label><input type="radio" required name="b" value="0">Украины</label>
+<label><input type="radio" name="b" value="1">Наш</label></fieldset>
+<fieldset><legend>03 / Кто нам стратегически ближе?</legend>
+<label><input type="radio" required name="c" value="1">Китай</label>
+<label><input type="radio" name="c" value="0">Украина</label></fieldset>
+<button>Проверить ответы</button>
+</form>
+<p id="score" role="status"></p>
 </div>
 <main hidden>
 <nav><strong>★ Тамбовское управление всемирной паутины</strong><span id="clock"></span></nav>
@@ -106,7 +139,27 @@ function tick(){$('clock').textContent=new Date().toLocaleString('ru-RU',{timeZo
 tick();setInterval(tick,1000)
 try{$('count').textContent=String(localStorage.views=Number(localStorage.views||0)+1).padStart(7,'0')}catch{$('count').textContent='—'}
 const q=new URLSearchParams(location.search).get('q')?.trim(),out=$('results')
-async function load(){
+const portal=document.querySelector('main')
+const trigger=/(?:^|[^\p{L}\p{N}])(?:фбк|навальн(?:ый|ого|ому|ым|ом))(?![\p{L}\p{N}])/iu
+$('exam').onsubmit=e=>{
+ e.preventDefault()
+ const points=[...new FormData(e.currentTarget).values()].filter(v=>v==='1').length
+ e.currentTarget.reset()
+ e.currentTarget.hidden=true
+ $('score').textContent=`${points} из 3. `+(points>=2?'Доступ восстановлен.':'Пройдите регистрацию заново.')
+ if(points<2){try{sessionStorage.removeItem('connected')}catch{}}
+ setTimeout(()=>{
+  if(points<2){location.replace('/');return}
+  $('audit').hidden=true
+  portal.hidden=false
+  window.scrollTo(0,0)
+  load(true)
+ },1200)
+}
+window.addEventListener('pageshow',e=>{
+ if(e.persisted && !sessionStorage.getItem('connected')) location.replace('/')
+})
+async function load(passed=false){
  if(!q){
   try{const w=await (await fetch('/weather')).json()
   $('weather').textContent=`${w.temperature_2m} °C · ветер ${w.wind_speed_10m} м/с`}
@@ -115,7 +168,16 @@ async function load(){
  }
  $('widgets').style.display='none';$('query').value=q
  document.title=q+' — Чебурнет'
- out.innerHTML='<p>Заявление принято. Ищем…</p>'
+  out.innerHTML='<p>Заявление принято. Ищем…</p>'
+  if(!passed && trigger.test(q)){
+   setTimeout(()=>{
+    portal.hidden=true
+    $('audit').hidden=false
+    $('warning').focus({preventScroll:true})
+    window.scrollTo(0,0)
+   },1500)
+   return
+  }
  try{
   const rows=await (await fetch('/search?q='+encodeURIComponent(q))).json()
   out.innerHTML='<p></p>'
