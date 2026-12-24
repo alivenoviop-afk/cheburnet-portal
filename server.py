@@ -9,11 +9,17 @@ root = Path(__file__).parent
 home = 'http://127.0.0.1:8787/'
 
 class Portal(BaseHTTPRequestHandler):
+    def do_HEAD(self):
+        self.send_response(200 if self.path == '/' else 404)
+        self.end_headers()
+
     def do_GET(self):
         path = urlsplit(self.path)
         if not os.getenv('RENDER') and self.headers.get('Host') != '127.0.0.1:8787':
             return self.send_error(403)
-        if path.path in ('/', '/4756.jpg', '/5723.jpg'):
+        if path.path in ('/', '/4756.jpg', '/5723.jpg', '/poster0.jpg', '/poster1.jpg', '/poster2.jpg'):
+            if not (root / (path.path[1:] or 'index.html')).is_file():
+                return self.send_error(404)
             data = (root / (path.path[1:] or 'index.html')).read_bytes()
             mime = 'text/html; charset=utf-8' if path.path == '/' else 'image/jpeg'
         elif path.path in ('/search','/weather'):

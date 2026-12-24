@@ -46,13 +46,13 @@ body.locked{margin:0}
 #check h2{background:none;border:none;color:white;font: bold clamp(18px,4vw,30px) monospace}
 #check progress{width:min(360px,80vw);accent-color:white}
 #hint{min-height:3em;color:#ddd}
-.ad{position:absolute;top:0;width:156px;text-align:center;padding:18px 9px;border:4px double #ffdf86;background:repeating-linear-gradient(125deg,#ffffff08 0 7px,transparent 7px 15px),linear-gradient(#204e86,#091f45);color:white;box-shadow:0 3px 8px #1236;font:bold 15px/1.45 Arial}
-.ad.left{right:calc(100% + 12px)}.ad.right{left:calc(100% + 12px)}
-.ad strong{display:block;color:#ffd660;font:bold 48px Georgia;text-shadow:2px 2px #000}
-.ad em{display:block;background:#ae1b24;padding:6px;margin:12px -9px;font-style:normal}
-.ad small{display:block;margin-top:15px;color:#ffe09c}
-main{position:relative}
-@media(max-width:1330px){.ad{position:static;width:auto;flex:1;font-size:13px}.ads{display:flex;gap:5px;margin:8px}.ad strong{font-size:26px}}
+main{position:relative;--side:min(17vw,260px)}
+.ads img{display:block;position:static;z-index:auto;width:100%;height:auto;box-shadow:0 3px 9px #1235}
+.ads div{position:absolute;top:0;width:var(--side);display:grid;gap:12px}
+.ads div:first-child{right:calc(100% + 12px)}
+.ads div:last-child{left:calc(100% + 12px)}
+@media(min-width:1050px){main{width:min(980px,calc(100% - 2 * var(--side) - 48px))}}
+@media(max-width:1049px){.ads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;align-items:center}.ads div{display:contents}}
 </style>
 <div id="gate">
 <article><h2>Чебурнет</h2>
@@ -87,6 +87,7 @@ main{position:relative}
 <section>
 <form><div><input required maxlength="200" name="q" id="query" type="search" placeholder="Что ищем, братанчик?" aria-label="Запрос"><button>Найти!</button></div>
 <small>Например: <a href="?q=DJ+Астафур">DJ Астафур</a> · <a href="?q=Тамбов">Тамбов</a> · <a href="?q=Рунет+2009">Рунет 2009</a></small></form>
+<div class="ads"><div><a href="/poster0.jpg"><img src="/poster0.jpg" alt="Служба по контракту"></a><a href="/poster1.jpg"><img src="/poster1.jpg" alt="Скидка участникам СВО и их семьям"></a></div><div><a href="/poster2.jpg"><img src="/poster2.jpg" alt="Армия России"></a></div></div>
 <div id="results" aria-live="polite"></div>
 <div class="grid" id="widgets">
 <article><h2>★ Вести Чебурнета · сатирическая сводка</h2>
@@ -99,10 +100,6 @@ main{position:relative}
 <details><summary>О портале и поиске</summary><p>Любительская пародия. Запросы передаются внешним поисковым сервисам через DDGS. Счётчик показывает открытия страницы в этом браузере.</p>
 <p>Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Spas_vsederzhitel_sinay.jpg">Синайская икона</a> · <a href="https://commons.wikimedia.org/wiki/File:Vladimir_Putin_(2026_02_23)_(cropped).jpg">Фото Президента России, Kremlin.ru</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Изображения кадрированы.</p></details>
 </section>
-<div class="ads">
-<div class="ad left">★ ★ ★<strong>СВО</strong>Служба восстановления онлайна<em>ОТКРЫТ НАБОР</em>Ищем мастера по перезагрузке модема<small>Смена до первого пинга · Пародия</small></div>
-<div class="ad right">★ ★ ★<strong>СВО</strong>Служба восстановления онлайна<em>ТРЕБУЕТСЯ</em>Дежурный по тамбовскому Wi-Fi<small>Оплата мегабайтами · Пародия</small></div>
-</div>
 <footer>© Чебурнет · Версия 2.009 <b>РосТех 2025</b><span>Открытий: <code id="count"></code></span></footer>
 </main>
 <script>
