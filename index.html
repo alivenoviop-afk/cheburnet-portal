@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чебурнет — Тамбовское управление всемирной паутины</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:repeating-linear-gradient(135deg,#d9e8f8 0 2px,#dfecfa 2px 5px);font:14px Tahoma,Arial;color:#143557}
+main{max-width:980px;margin:20px auto;background:white;border:1px solid #628bb9;box-shadow:0 4px 18px #18437550}
+a{color:#054fa5}a:hover{color:#be1818}
+nav,footer,h2{background:linear-gradient(white,#d8ebff 49%,#c2defa 51%,#edf7ff);padding:8px 13px;font-size:13px;margin:0}
+nav,footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{position:relative;isolation:isolate;overflow:hidden;text-align:center;color:white;background:repeating-conic-gradient(from 4deg at 50% 115%,#ffffff18 0deg 6deg,transparent 6deg 12deg),radial-gradient(ellipse at bottom,#5fcaff,#1458ae 65%,#092867);border-bottom:5px solid #ce182a;padding:28px 0 34px}
+header:after{content:"";position:absolute;bottom:0;left:0;right:0;height:6px;background:#124ea5;border-top:5px solid white}
+img{position:absolute;top:0;width:24%;height:100%;object-fit:cover;z-index:-1}
+.j{left:0;object-position:50% 19%;mask-image:linear-gradient(90deg,black 70%,transparent)}
+.p{right:0;object-position:50% 25%;mask-image:linear-gradient(-90deg,black 68%,transparent)}
+h1{font:bold italic clamp(36px,8vw,84px)/1 Georgia;margin:0;letter-spacing:-.055em;text-shadow:0 3px #2658a1,0 5px 3px #071e4f;-webkit-text-stroke:1px white}
+h1 span{color:#ffdc57;-webkit-text-stroke:1px #fff5bf}
+header b{display:block;margin-top:12px;text-shadow:1px 2px #002963;font-size:clamp(10px,1.6vw,15px)}
+svg{width:6%;height:73%;position:absolute;bottom:6%;left:19%;transform:rotate(-12deg);filter:drop-shadow(2px 3px 3px #08244f)}
+aside{background:linear-gradient(#448ad1,#18589e 50%,#084686 51%,#276cba);padding:10px;text-align:center}
+aside a{color:white;font-weight:bold;margin:0 2%;line-height:1.8}aside a:hover{color:gold}
+section{padding:20px}form{background:linear-gradient(#fff5b9,#ffca43);border:1px solid #dc9411;border-radius:7px;padding:12px 15px;box-shadow:inset 0 1px white,0 2px 3px #0002}
+form div{display:flex;gap:8px;margin-bottom:7px}input{min-width:0;flex:1;font:19px Arial;padding:9px;border:1px solid #936a19;box-shadow:inset 1px 2px 4px #0003}
+button{cursor:pointer;border:1px solid #003781;border-radius:5px;background:linear-gradient(#74bfff,#2778d0 49%,#0653ac 51%,#2e86de);color:white;text-shadow:1px 1px #003575;font:bold 17px Tahoma;padding:0 26px}
+button:hover{filter:brightness(1.12)}small,footer{font-size:12px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:18px}
+article{border:1px solid #8db2dc;border-radius:5px;overflow:hidden}
+h2{border-bottom:1px solid #8db2dc;font-size:15px;color:#123e79}
+p{margin:12px;line-height:1.45}time{color:#a21c12;font:bold 12px monospace;margin-right:8px}
+#weather{font-size:18px}address{font:12px Tahoma;padding:0 12px 12px}
+details{margin-top:16px;font-size:12px}summary{cursor:pointer;color:#165da4}
+#results a{display:block;font-size:19px}#results span{color:green;display:block}#results p{overflow-wrap:anywhere;margin:18px 0}
+footer{border-top:1px solid #86acd6;align-items:center}code{background:#071735;color:#adff5a;letter-spacing:3px;padding:3px 6px}
+@media(max-width:650px){main{margin:0}.grid{grid-template-columns:1fr}section{padding:10px}button{padding:0 10px}header b{width:49%;margin:9px auto 0}form{padding:9px}input{font-size:16px}nav{font-size:11px}aside a{margin:0 5px}header{padding:20px 0 24px}svg{width:8%;left:16%}}
+body.locked{margin:0}
+#gate,#check{min-height:100dvh;display:grid;place-items:center;padding:16px}
+[hidden]{display:none!important}
+#gate article{width:min(410px,100%);background:white;box-shadow:0 8px 28px #15365d42}
+#gate h2{text-align:center;font: bold italic 32px Georgia}
+#gate form{background:white;border:none;padding:22px;box-shadow:none}
+#gate input,#gate button{display:block;width:100%;margin:5px 0 14px;padding:10px;border-color:#779dc6;font-size:16px}
+#gate label{font-weight:bold}
+#check{background:black;color:white;text-align:center;font:16px monospace;grid-template-rows:1fr auto}
+#check img{position:static;width:min(200px,45vw);height:28vh;object-position:50% 25%;filter:grayscale(1) contrast(1.65) brightness(1.35);mask-image:radial-gradient(ellipse closest-side,#000 68%,transparent)}
+#check h2{background:none;border:none;color:white;font: bold clamp(18px,4vw,30px) monospace}
+#check progress{width:min(360px,80vw);accent-color:white}
+#hint{min-height:3em;color:#ddd}
+.ad{position:absolute;top:0;width:156px;text-align:center;padding:18px 9px;border:4px double #ffdf86;background:repeating-linear-gradient(125deg,#ffffff08 0 7px,transparent 7px 15px),linear-gradient(#204e86,#091f45);color:white;box-shadow:0 3px 8px #1236;font:bold 15px/1.45 Arial}
+.ad.left{right:calc(100% + 12px)}.ad.right{left:calc(100% + 12px)}
+.ad strong{display:block;color:#ffd660;font:bold 48px Georgia;text-shadow:2px 2px #000}
+.ad em{display:block;background:#ae1b24;padding:6px;margin:12px -9px;font-style:normal}
+.ad small{display:block;margin-top:15px;color:#ffe09c}
+main{position:relative}
+@media(max-width:1330px){.ad{position:static;width:auto;flex:1;font-size:13px}.ads{display:flex;gap:5px;margin:8px}.ad strong{font-size:26px}}
+</style>
+<div id="gate">
+<article><h2>Чебурнет</h2>
+<form id="entry" autocomplete="off">
+<p>Пародия · Введите вымышленные данные</p>
+<label>Имя<input required maxlength="60" pattern=".*\S.*"></label>
+<label>Фамилия<input required maxlength="80" pattern=".*\S.*"></label>
+<label>Дата рождения<input type="date" required id="birth"></label>
+<button>Запросить доступ</button>
+</form><footer>РосТех 2025</footer></article>
+</div>
+<div id="check" hidden>
+<div><img src="/5723.jpg" alt="Владимир Путин">
+<h2>ФСБ обрабатывает запрос</h2>
+<p>Выдача доступа к подключению</p>
+<progress id="bar" aria-label="Подключение" max="7" value="0"></progress>
+<p id="seconds"></p></div>
+<div><p id="hint"></p><small>Игровая имитация · РосТех 2025</small></div>
+</div>
+<main hidden>
+<nav><strong>★ Тамбовское управление всемирной паутины</strong><span id="clock"></span></nav>
+<header>
+<img class="j" src="/4756.jpg" alt="Иисус Христос"><img class="p" src="/5723.jpg" alt="Владимир Путин">
+<svg viewBox="0 0 60 160" role="img" aria-label="Бутылка водки">
+<defs><linearGradient id="glass"><stop stop-color="#7396b7"/><stop offset=".24" stop-color="white"/><stop offset=".7" stop-color="#b0dbec"/><stop offset="1" stop-color="#416186"/></linearGradient></defs>
+<path fill="url(#glass)" stroke="white" d="M21 10H39V51Q39 60 54 68V151Q54 157 30 157T6 151V68Q21 60 21 51Z"/>
+<path fill="#bf1525" d="M19 2H41V17H19Z"/><path fill="#fff6dc" stroke="#c39528" d="M6 81H54V134H6Z"/>
+<text x="30" y="100" text-anchor="middle" fill="#ba1313" font-size="18">★</text><text x="30" y="114" text-anchor="middle" font-size="11" font-weight="bold">ВОДКА</text><text x="30" y="127" text-anchor="middle" font-size="9">40%</text></svg>
+<h1>Чебур<span>нет</span></h1><b>Иисус, водка, Путин и высокие технологии</b>
+</header>
+<aside><a href="/">Главная</a><a href="https://mail.ru/">Почта</a><a href="https://vk.com/">ВКонтакте</a><a href="https://yandex.ru/maps/13/tambov/">Карты</a><a href="https://vkvideo.ru/@djastafur">DJ Астафур</a></aside>
+<section>
+<form><div><input required maxlength="200" name="q" id="query" type="search" placeholder="Что ищем, братанчик?" aria-label="Запрос"><button>Найти!</button></div>
+<small>Например: <a href="?q=DJ+Астафур">DJ Астафур</a> · <a href="?q=Тамбов">Тамбов</a> · <a href="?q=Рунет+2009">Рунет 2009</a></small></form>
+<div id="results" aria-live="polite"></div>
+<div class="grid" id="widgets">
+<article><h2>★ Вести Чебурнета · сатирическая сводка</h2>
+<p><time>12:40</time>Тамбовский волк добавил вас в друзья. Теперь вы ему товарищ.</p>
+<p><time>11:03</time>Минсвязи выделило второй мегабит на весь район.</p>
+<p><time>09:15</time>Запрос «где я» перенаправлен в паспортный стол.</p>
+<p><time>08:00</time>DJ Астафур назначен ответственным за басы в маршрутках.</p></article>
+<article><h2>Погода в Тамбове</h2><p id="weather">Получаем сводку…</p><address><a href="https://open-meteo.com/">Open-Meteo</a></address>
+<h2>Дежурная справочная</h2><p><a href="https://www.cbr.ru/currency_base/daily/">Курсы валют ЦБ</a> · <a href="https://rasp.yandex.ru/">Расписания</a></p></article></div>
+<details><summary>О портале и поиске</summary><p>Любительская пародия. Запросы передаются внешним поисковым сервисам через DDGS. Счётчик показывает открытия страницы в этом браузере.</p>
+<p>Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Spas_vsederzhitel_sinay.jpg">Синайская икона</a> · <a href="https://commons.wikimedia.org/wiki/File:Vladimir_Putin_(2026_02_23)_(cropped).jpg">Фото Президента России, Kremlin.ru</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Изображения кадрированы.</p></details>
+</section>
+<div class="ads">
+<div class="ad left">★ ★ ★<strong>СВО</strong>Служба восстановления онлайна<em>ОТКРЫТ НАБОР</em>Ищем мастера по перезагрузке модема<small>Смена до первого пинга · Пародия</small></div>
+<div class="ad right">★ ★ ★<strong>СВО</strong>Служба восстановления онлайна<em>ТРЕБУЕТСЯ</em>Дежурный по тамбовскому Wi-Fi<small>Оплата мегабайтами · Пародия</small></div>
+</div>
+<footer>© Чебурнет · Версия 2.009 <b>РосТех 2025</b><span>Открытий: <code id="count"></code></span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+function tick(){$('clock').textContent=new Date().toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'}
+tick();setInterval(tick,1000)
+try{$('count').textContent=String(localStorage.views=Number(localStorage.views||0)+1).padStart(7,'0')}catch{$('count').textContent='—'}
+const q=new URLSearchParams(location.search).get('q')?.trim(),out=$('results')
+async function load(){
+ if(!q){
+  try{const w=await (await fetch('/weather')).json()
+  $('weather').textContent=`${w.temperature_2m} °C · ветер ${w.wind_speed_10m} м/с`}
+  catch{$('weather').textContent='Сводка недоступна'}
+  return
+ }
+ $('widgets').style.display='none';$('query').value=q
+ document.title=q+' — Чебурнет'
+ out.innerHTML='<p>Заявление принято. Ищем…</p>'
+ try{
+  const rows=await (await fetch('/search?q='+encodeURIComponent(q))).json()
+  out.innerHTML='<p></p>'
+  out.firstChild.textContent=rows.length?'По запросу «'+q+'» показано: '+rows.length:'Ничего не нашли. Попробуйте другой запрос.'
+  for(const r of rows){
+   const p=document.createElement('p'),a=document.createElement('a'),s=document.createElement('span')
+   a.href=r.url;a.textContent=r.title;s.textContent=a.hostname
+   p.append(a,s,r.body);out.append(p)
+  }
+ }catch{out.innerHTML='<p>Поисковые сервисы не ответили. Повторите запрос чуть позже.</p>'}
+}
+function enter(){
+ $('gate').hidden=$('check').hidden=true
+ document.querySelector('main').hidden=false
+ $('query').focus()
+ load()
+}
+const now=new Date()
+$('birth').max=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+const tips=['Не поднимайте трубку: модем занимает линию.','Если интернет тормозит, попросите соседа выйти из сети.','Для усиления сигнала поверните антенну в сторону Тамбова.','Басы проверены. Астафур разрешает вход.']
+$('entry').onsubmit=e=>{
+ e.preventDefault()
+ e.currentTarget.reset()
+ $('gate').hidden=true
+ $('check').hidden=false
+ const start=performance.now()
+ function update(){
+  const elapsed=(performance.now()-start)/1000
+  if(elapsed>=7){
+   try{sessionStorage.setItem('connected','yes')}catch{}
+   enter()
+   return
+  }
+  $('bar').value=elapsed
+  $('seconds').textContent=Math.floor(elapsed*100/7)+'%'
+  $('hint').textContent='Подсказка: '+tips[Math.floor(elapsed/2)]
+  setTimeout(update,100)
+ }
+ update()
+}
+try{if(sessionStorage.getItem('connected')==='yes')enter()}catch{}
+</script>
+</html>
