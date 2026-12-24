@@ -17,7 +17,7 @@ class Portal(BaseHTTPRequestHandler):
         path = urlsplit(self.path)
         if not os.getenv('RENDER') and self.headers.get('Host') != '127.0.0.1:8787':
             return self.send_error(403)
-        if path.path in ('/', '/4756.jpg', '/5723.jpg', '/poster0.jpg', '/poster1.jpg', '/poster2.jpg'):
+        if path.path in ('/', '/4756.jpg', '/5723.jpg', '/portrait.jpg', '/poster0.jpg', '/poster1.jpg', '/poster2.jpg'):
             if not (root / (path.path[1:] or 'index.html')).is_file():
                 return self.send_error(404)
             data = (root / (path.path[1:] or 'index.html')).read_bytes()
