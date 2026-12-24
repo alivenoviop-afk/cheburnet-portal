@@ -75,6 +75,15 @@ main{position:relative;--side:min(17vw,260px)}
  #audit:not(.intro) h2{animation-duration:1.3s}
  @keyframes appear{from{opacity:0}to{opacity:1}}
 }
+#rating{display:flex;align-items:center;gap:12px;margin-top:14px;padding:9px;background:linear-gradient(white,#e4f1ff)}
+#rating img{position:static;display:block;width:72px;height:72px;border:2px solid #fff;box-shadow:0 0 0 1px #6996bc}
+#rating div{flex:1}
+#rating progress{display:block;width:100%;height:14px;accent-color:#23783a;margin:5px 0}
+#rating output{font:bold 17px Tahoma;color:#104884}
+#rates{font-size:13px;line-height:1.8}
+#rates b{float:right;color:#166b34}
+#rates span{display:block;clear:both}
+#rates span+span b{color:#ad2020}
 </style>
 <div id="gate">
 <article><h2>Чебурнет</h2>
@@ -130,6 +139,12 @@ main{position:relative;--side:min(17vw,260px)}
 <form><div><input required maxlength="200" name="q" id="query" type="search" placeholder="Что ищем, братанчик?" aria-label="Запрос"><button>Найти!</button></div>
 <small>Например: <a href="?q=DJ+Астафур">DJ Астафур</a> · <a href="?q=Тамбов">Тамбов</a> · <a href="?q=Рунет+2009">Рунет 2009</a></small></form>
 <div class="ads"><div><a href="/poster0.jpg"><img src="/poster0.jpg" alt="Служба по контракту"></a><a href="/poster1.jpg"><img src="/poster1.jpg" alt="Скидка участникам СВО и их семьям"></a></div><div><a href="/poster2.jpg"><img src="/poster2.jpg" alt="Армия России"></a></div></div>
+<article id="rating">
+<a href="https://t.me/dj_astafur_original" title="DJ Астафур"><img src="/dj.jpg" alt="Аватар DJ Астафура"></a>
+<div><strong>Мера православности соединения</strong> · <output id="balance"></output>
+<progress id="meter" max="1000" aria-label="Социальные кредиты"></progress>
+<small id="rank"></small><br><small>За тест: 3 из 3 → +100 · 2 из 3 → +50 · меньше двух → −100</small></div>
+</article>
 <div id="results" aria-live="polite"></div>
 <div class="grid" id="widgets">
 <article><h2>★ Вести Чебурнета · сатирическая сводка</h2>
@@ -138,13 +153,31 @@ main{position:relative;--side:min(17vw,260px)}
 <p><time>09:15</time>Запрос «где я» перенаправлен в паспортный стол.</p>
 <p><time>08:00</time>DJ Астафур назначен ответственным за басы в маршрутках.</p></article>
 <article><h2>Погода в Тамбове</h2><p id="weather">Получаем сводку…</p><address><a href="https://open-meteo.com/">Open-Meteo</a></address>
-<h2>Дежурная справочная</h2><p><a href="https://www.cbr.ru/currency_base/daily/">Курсы валют ЦБ</a> · <a href="https://rasp.yandex.ru/">Расписания</a></p></article></div>
+<h2>Тамбовская биржа</h2><p id="rates"><span><b>89,90 ₽ ▲</b>Гречка · 1 кг</span><span><b>399,00 ₽ ▼</b>Водка · 0,5 л</span><small>Шуточный курс · <a href="https://rasp.yandex.ru/">Расписания</a></small></p></article></div>
 </section>
 <footer>© Чебурнет · Версия 2.009 <b>РосТех 2025</b><span>Открытий: <code id="count"></code></span></footer>
 <small style="display:block;text-align:center;padding:5px">Фото: Kremlin.ru · <a href="https://commons.wikimedia.org/wiki/File:Vladimir_Putin_(2026_02_23)_(cropped).jpg">Портрет</a> · <a href="https://commons.wikimedia.org/wiki/File:Vladimir_Putin_and_Kassym-Jomart_Tokayev_shake_hands,_May_2026.jpg">Фото в тесте</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · кадрировано</small>
 </main>
 <script>
 const $=id=>document.getElementById(id)
+let credit=500
+function updateRating(change=0){
+ try{
+  const value=Number(localStorage.getItem('chebCredits')??credit)
+  if(Number.isFinite(value))credit=value
+ }catch{}
+ const old=credit
+ credit=Math.min(1000,Math.max(0,credit+change))
+ if(change){try{localStorage.setItem('chebCredits',String(credit))}catch{}}
+ $('balance').textContent=credit+' / 1000'
+ $('meter').value=credit
+ const rank=credit>=900?'Святой покровитель модема':credit>=600?'Хранитель вайфая':credit>=300?'Прихожанин Рунета':'Абонент на испытании'
+ $('rank').textContent='Социальные кредиты · '+rank
+ return credit-old
+}
+updateRating()
+window.addEventListener('pageshow',()=>updateRating())
+window.addEventListener('storage',()=>updateRating())
 function tick(){$('clock').textContent=new Date().toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'}
 tick();setInterval(tick,1000)
 try{$('count').textContent=String(localStorage.views=Number(localStorage.views||0)+1).padStart(7,'0')}catch{$('count').textContent='—'}
@@ -214,7 +247,9 @@ $('exam').onsubmit=e=>{
  const points=[...new FormData(e.currentTarget).values()].filter(v=>v==='1').length
  e.currentTarget.reset()
  e.currentTarget.hidden=true
- $('score').textContent=`${points} из 3. `+(points>=2?'Доступ восстановлен.':'Пройдите регистрацию заново.')
+  $('score').textContent=`${points} из 3. `+(points>=2?'Доступ восстановлен.':'Пройдите регистрацию заново.')
+  const delta=updateRating(points===3?100:points===2?50:-100)
+  $('score').textContent+=` Социальные кредиты: ${delta>0?'+':''}${delta}. Баланс: ${credit}.`
  if(points<2){try{sessionStorage.removeItem('connected')}catch{}}
  setTimeout(()=>{
   if(points<2){location.replace('/');return}

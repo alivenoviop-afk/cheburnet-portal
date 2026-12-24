@@ -20,7 +20,7 @@ class Portal(BaseHTTPRequestHandler):
         if path.path == '/warning.mp3':
             data = (root / 'warning.mp3').read_bytes()
             mime = 'audio/mpeg'
-        elif path.path in ('/', '/4756.jpg', '/5723.jpg', '/portrait.jpg', '/poster0.jpg', '/poster1.jpg', '/poster2.jpg'):
+        elif path.path in ('/', '/dj.jpg', '/4756.jpg', '/5723.jpg', '/portrait.jpg', '/poster0.jpg', '/poster1.jpg', '/poster2.jpg'):
             if not (root / (path.path[1:] or 'index.html')).is_file():
                 return self.send_error(404)
             data = (root / (path.path[1:] or 'index.html')).read_bytes()
@@ -39,8 +39,9 @@ class Portal(BaseHTTPRequestHandler):
             except Exception:
                 return self.send_error(502)
         else:
-            return self.send_error(404)
-        self.send_response(200)
+            data = (root / '404.html').read_bytes()
+            mime = 'text/html; charset=utf-8'
+        self.send_response(404 if path.path != '/' and mime.startswith('text/html') else 200)
         self.send_header('Content-Type',mime)
         self.send_header('Content-Length',str(len(data)))
         self.send_header('Referrer-Policy','no-referrer')
