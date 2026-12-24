@@ -150,28 +150,58 @@ tick();setInterval(tick,1000)
 try{$('count').textContent=String(localStorage.views=Number(localStorage.views||0)+1).padStart(7,'0')}catch{$('count').textContent='—'}
 let q=new URLSearchParams(location.search).get('q')?.trim()
 const out=$('results'),clip=$('clip')
-function playClip(){
+let context,buffer,source,revealTimer
+function prepareAudio(){
+ try{
+  context??=new AudioContext()
+  context.resume().catch(()=>{})
+  buffer??=fetch('/warning.mp3').then(r=>r.arrayBuffer()).then(b=>context.decodeAudioData(b)).catch(()=>null)
+ }catch{}
+}
+function stopAudio(){
+ clearTimeout(revealTimer)
+ if(source){source.onended=null;source.stop();source=null}
+ clip.pause()
+ $('sound').textContent='Включить звук'
+}
+async function playClip(){
+ if(context?.state==='running' && buffer){
+  const data=await buffer
+  if(data && context.state==='running'){
+   source=context.createBufferSource()
+   source.buffer=data
+   source.connect(context.destination)
+   source.onended=()=>{source=null;$('sound').textContent='Включить звук'}
+   source.start()
+   $('audit').classList.remove('blocked')
+   $('sound').textContent='Выключить звук'
+   if($('audit').classList.contains('intro'))revealTimer=setTimeout(reveal,5000)
+   return
+  }
+ }
+ clip.currentTime=0
  clip.play().catch(()=>$('audit').classList.add('blocked'))
 }
 function reveal(){
  $('audit').classList.remove('intro','blocked')
  $('warning').focus({preventScroll:true})
 }
-clip.ontimeupdate=()=>{if(clip.currentTime>=8 && $('audit').classList.contains('intro'))reveal()}
+clip.ontimeupdate=()=>{if(clip.currentTime>=5 && $('audit').classList.contains('intro'))reveal()}
 clip.onended=clip.onerror=()=>{if($('audit').classList.contains('intro'))reveal()}
 clip.onplaying=()=>{
  $('audit').classList.remove('blocked')
  $('sound').textContent='Выключить звук'
 }
 clip.onpause=()=>{$('sound').textContent='Включить звук'}
-$('sound').onclick=()=>clip.paused?playClip():clip.pause()
-window.addEventListener('pagehide',()=>clip.pause())
+$('sound').onclick=()=>{if(source||!clip.paused)stopAudio();else{prepareAudio();playClip()}}
+window.addEventListener('pagehide',stopAudio)
 const portal=document.querySelector('main')
 const trigger=/(?:^|[^\p{L}\p{N}])(?:фбк|навальн(?:ый|ого|ому|ым|ом))(?![\p{L}\p{N}])/iu
 $('query').form.onsubmit=e=>{
  const text=$('query').value.trim()
  if(!trigger.test(text))return
  e.preventDefault()
+ prepareAudio()
  q=text
  history.pushState(null,'','?q='+encodeURIComponent(q))
  load()
@@ -180,7 +210,7 @@ window.addEventListener('popstate',()=>location.reload())
 let pending
 $('exam').onsubmit=e=>{
  e.preventDefault()
- clip.pause()
+ stopAudio()
  const points=[...new FormData(e.currentTarget).values()].filter(v=>v==='1').length
  e.currentTarget.reset()
  e.currentTarget.hidden=true
@@ -209,7 +239,7 @@ async function load(passed=false){
  document.title=q+' — Чебурнет'
   out.innerHTML='<p>Заявление принято. Ищем…</p>'
   if(!passed && trigger.test(q)){
-   clip.load()
+   if(!context)clip.load()
    pending=setTimeout(()=>{
     $('exam').hidden=false
     $('score').textContent=''
@@ -244,6 +274,7 @@ $('birth').max=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString
 const tips=['Не поднимайте трубку: модем занимает линию.','Если интернет тормозит, попросите соседа выйти из сети.','Для усиления сигнала поверните антенну в сторону Тамбова.','Басы проверены. Астафур разрешает вход.']
 $('entry').onsubmit=e=>{
  e.preventDefault()
+ if(q && trigger.test(q))prepareAudio()
  e.currentTarget.reset()
  $('gate').hidden=true
  $('check').hidden=false
