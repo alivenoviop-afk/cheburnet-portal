@@ -67,6 +67,7 @@ main{position:relative;--side:min(17vw,260px)}
 #exam label:has(:checked){background:white;color:black}
 #exam button{width:100%;padding:12px;background:white;color:black;text-shadow:none;border:0;border-radius:0;font:bold 16px monospace}
 #exam button:hover{background:#ccc}
+#sound{display:block;margin:10px auto;background:#111;color:white;border:1px solid #888;padding:6px 14px;font:14px monospace;text-shadow:none}
 </style>
 <div id="gate">
 <article><h2>Чебурнет</h2>
@@ -88,6 +89,8 @@ main{position:relative;--side:min(17vw,260px)}
 <div id="audit" hidden>
 <img src="/portrait.jpg" alt="Владимир Путин с улыбкой">
 <h2 tabindex="-1" id="warning">Я ВСЁ ВИЖУ</h2>
+<audio id="clip" preload="none" src="/warning.mp3"></audio>
+<button id="sound" type="button">Включить звук</button>
 <p>Пользователь потерял доступ к православной импортозамещённой сети. Чтобы продолжить, пройдите тест.</p>
 <small>Нужно угадать хотя бы 2 ответа из 3</small>
 <form id="exam">
@@ -138,11 +141,30 @@ const $=id=>document.getElementById(id)
 function tick(){$('clock').textContent=new Date().toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК'}
 tick();setInterval(tick,1000)
 try{$('count').textContent=String(localStorage.views=Number(localStorage.views||0)+1).padStart(7,'0')}catch{$('count').textContent='—'}
-const q=new URLSearchParams(location.search).get('q')?.trim(),out=$('results')
+let q=new URLSearchParams(location.search).get('q')?.trim()
+const out=$('results'),clip=$('clip')
+function playClip(){
+ clip.play().catch(()=>{$('sound').textContent='Включить звук'})
+}
+clip.onplaying=()=>{$('sound').textContent='Выключить звук'}
+clip.onpause=()=>{$('sound').textContent='Включить звук'}
+$('sound').onclick=()=>clip.paused?playClip():clip.pause()
+window.addEventListener('pagehide',()=>clip.pause())
 const portal=document.querySelector('main')
 const trigger=/(?:^|[^\p{L}\p{N}])(?:фбк|навальн(?:ый|ого|ому|ым|ом))(?![\p{L}\p{N}])/iu
+$('query').form.onsubmit=e=>{
+ const text=$('query').value.trim()
+ if(!trigger.test(text))return
+ e.preventDefault()
+ q=text
+ history.pushState(null,'','?q='+encodeURIComponent(q))
+ load()
+}
+window.addEventListener('popstate',()=>location.reload())
+let pending
 $('exam').onsubmit=e=>{
  e.preventDefault()
+ clip.pause()
  const points=[...new FormData(e.currentTarget).values()].filter(v=>v==='1').length
  e.currentTarget.reset()
  e.currentTarget.hidden=true
@@ -160,6 +182,7 @@ window.addEventListener('pageshow',e=>{
  if(e.persisted && !sessionStorage.getItem('connected')) location.replace('/')
 })
 async function load(passed=false){
+ clearTimeout(pending)
  if(!q){
   try{const w=await (await fetch('/weather')).json()
   $('weather').textContent=`${w.temperature_2m} °C · ветер ${w.wind_speed_10m} м/с`}
@@ -170,9 +193,13 @@ async function load(passed=false){
  document.title=q+' — Чебурнет'
   out.innerHTML='<p>Заявление принято. Ищем…</p>'
   if(!passed && trigger.test(q)){
-   setTimeout(()=>{
+   clip.load()
+   pending=setTimeout(()=>{
+    $('exam').hidden=false
+    $('score').textContent=''
     portal.hidden=true
     $('audit').hidden=false
+    playClip()
     $('warning').focus({preventScroll:true})
     window.scrollTo(0,0)
    },1500)
