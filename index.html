@@ -68,6 +68,13 @@ main{position:relative;--side:min(17vw,260px)}
 #exam button{width:100%;padding:12px;background:white;color:black;text-shadow:none;border:0;border-radius:0;font:bold 16px monospace}
 #exam button:hover{background:#ccc}
 #sound{display:block;margin:10px auto;background:#111;color:white;border:1px solid #888;padding:6px 14px;font:14px monospace;text-shadow:none}
+#audit.intro>*{display:none}
+#audit.intro.blocked #sound{display:block;margin:40vh auto 0}
+@media(prefers-reduced-motion:no-preference){
+ #audit:not(.intro)>:not(h2){animation:appear 1.3s ease-out both}
+ #audit:not(.intro) h2{animation-duration:1.3s}
+ @keyframes appear{from{opacity:0}to{opacity:1}}
+}
 </style>
 <div id="gate">
 <article><h2>Чебурнет</h2>
@@ -144,9 +151,18 @@ try{$('count').textContent=String(localStorage.views=Number(localStorage.views||
 let q=new URLSearchParams(location.search).get('q')?.trim()
 const out=$('results'),clip=$('clip')
 function playClip(){
- clip.play().catch(()=>{$('sound').textContent='Включить звук'})
+ clip.play().catch(()=>$('audit').classList.add('blocked'))
 }
-clip.onplaying=()=>{$('sound').textContent='Выключить звук'}
+function reveal(){
+ $('audit').classList.remove('intro','blocked')
+ $('warning').focus({preventScroll:true})
+}
+clip.ontimeupdate=()=>{if(clip.currentTime>=8 && $('audit').classList.contains('intro'))reveal()}
+clip.onended=clip.onerror=()=>{if($('audit').classList.contains('intro'))reveal()}
+clip.onplaying=()=>{
+ $('audit').classList.remove('blocked')
+ $('sound').textContent='Выключить звук'
+}
 clip.onpause=()=>{$('sound').textContent='Включить звук'}
 $('sound').onclick=()=>clip.paused?playClip():clip.pause()
 window.addEventListener('pagehide',()=>clip.pause())
@@ -198,9 +214,10 @@ async function load(passed=false){
     $('exam').hidden=false
     $('score').textContent=''
     portal.hidden=true
+    $('audit').className='intro'
     $('audit').hidden=false
     playClip()
-    $('warning').focus({preventScroll:true})
+    if(clip.error)reveal()
     window.scrollTo(0,0)
    },1500)
    return
