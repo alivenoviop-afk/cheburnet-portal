@@ -84,6 +84,8 @@ main{position:relative;--side:min(17vw,260px)}
 #rates b{float:right;color:#166b34}
 #rates span{display:block;clear:both}
 #rates span+span b{color:#ad2020}
+#check .cross,#audit .cross{position:static;display:block;width:clamp(34px,6vh,58px);height:auto;margin:0 auto 4px;transform:none;filter:none}
+#audit.intro .cross{display:none}
 </style>
 <div id="gate">
 <article><h2>Чебурнет</h2>
@@ -95,7 +97,8 @@ main{position:relative;--side:min(17vw,260px)}
 </form><footer>РосТех 2025</footer></article>
 </div>
 <div id="check" hidden>
-<div><img src="/5723.jpg" alt="Владимир Путин">
+<div><svg class="cross" viewBox="0 0 48 70" role="img" aria-label="Православный крест"><path stroke="white" stroke-width="5" d="M24 1V69M12 12H36M2 27H46M10 46L38 57"/></svg>
+<img src="/5723.jpg" alt="Владимир Путин">
 <h2>ФСБ обрабатывает запрос</h2>
 <p>Выдача доступа к подключению</p>
 <progress id="bar" aria-label="Подключение" max="7" value="0"></progress>
@@ -103,6 +106,7 @@ main{position:relative;--side:min(17vw,260px)}
 <div><p id="hint"></p><small>Игровая имитация · РосТех 2025</small></div>
 </div>
 <div id="audit" hidden>
+<svg class="cross" viewBox="0 0 48 70" role="img" aria-label="Православный крест"><path stroke="white" stroke-width="5" d="M24 1V69M12 12H36M2 27H46M10 46L38 57"/></svg>
 <img src="/portrait.jpg" alt="Владимир Путин с улыбкой">
 <h2 tabindex="-1" id="warning">Я ВСЁ ВИЖУ</h2>
 <audio id="clip" preload="none" src="/warning.mp3"></audio>
